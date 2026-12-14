@@ -1,0 +1,43 @@
+
+name: Build Urdu2English APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Urdu2English_Android_Project.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Extract Android project
+        run: |
+          mkdir android-project
+          unzip Urdu2English_Android_Project.zip -d android-project
+
+      - name: Build APK
+        run: gradle -p android-project assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Urdu2English-APK
+          path: android-project/app/build/outputs/apk/debug/app-debug.apk
+          
